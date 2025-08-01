@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punishment Configurator</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .config-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .config-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #d1d5db;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .dark .slider {
+            background-color: #374151;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #8b5cf6;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Dark mode styles */
+        .dark {
+            color-scheme: dark;
+        }
+        .dark body {
+            background-color: #111827;
+            color: #f9fafb;
+        }
+        .dark .bg-white {
+            background-color: #111827;
+        }
+        .dark .text-gray-900 {
+            color: #f9fafb;
+        }
+        .dark .text-gray-600 {
+            color: #d1d5db;
+        }
+        .dark .text-gray-500 {
+            color: #9ca3af;
+        }
+        .dark .text-gray-400 {
+            color: #9ca3af;
+        }
+        .dark .bg-gray-100 {
+            background-color: #374151;
+        }
+        .dark .bg-gray-200 {
+            background-color: #4b5563;
+        }
+        .dark .bg-gray-300 {
+            background-color: #6b7280;
+        }
+        .dark .bg-gray-600 {
+            background-color: #4b5563;
+        }
+        .dark .bg-gray-700 {
+            background-color: #374151;
+        }
+        .dark .bg-gray-800 {
+            background-color: #1f2937;
+        }
+        .dark .border-gray-300 {
+            border-color: #4b5563;
+        }
+        .dark .border-gray-600 {
+            border-color: #4b5563;
+        }
+        .dark .border-gray-200 {
+            border-color: #374151;
+        }
+        .dark .border-gray-700 {
+            border-color: #374151;
+        }
+        .dark .hover\:bg-gray-300:hover {
+            background-color: #6b7280;
+        }
+        .dark .hover\:bg-gray-600:hover {
+            background-color: #4b5563;
+        }
+        .dark .hover\:text-gray-900:hover {
+            color: #f9fafb;
+        }
+        .dark .hover\:text-white:hover {
+            color: #f9fafb;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900 min-h-screen">
+    <!-- Navigation -->
+    <nav class="glass-effect sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold">Luna</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="text-gray-600 hover:text-gray-900 transition-colors">
+                        <i class="fas fa-sun" id="sunIcon"></i>
+                        <i class="fas fa-moon hidden" id="moonIcon"></i>
+                    </button>
+                    <a href="/punishments/cases" class="text-gray-600 hover:text-gray-900 transition-colors">
+                        <i class="fas fa-list mr-2"></i>Cases
+                    </a>
+                    <a href="/logout" class="text-gray-600 hover:text-gray-900 transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold mb-4">Moderation Actions</h1>
+                <p class="text-xl text-gray-600">Quick moderation actions and automated punishment templates</p>
+                <% if (error === 'unauthorized') { %>
+                    <div class="mt-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                        <p class="font-semibold">Access Denied</p>
+                        <p>You don't have permission to access the moderation panel. Please contact an administrator.</p>
+                    </div>
+                <% } %>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass-effect p-6 rounded-xl mb-8">
+                <h2 class="text-2xl font-semibold mb-6">Quick Moderation Actions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-red-100 dark:bg-red-900 p-6 rounded-xl">
+                        <h3 class="text-lg font-semibold text-red-800 dark:text-red-200 mb-3">Ban User</h3>
+                        <p class="text-red-600 dark:text-red-300 text-sm mb-4">Permanently ban a user from the server</p>
+                        <button onclick="openBanModal()" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-ban mr-2"></i>Ban User
+                        </button>
+                    </div>
+                    
+                    <div class="bg-orange-100 dark:bg-orange-900 p-6 rounded-xl">
+                        <h3 class="text-lg font-semibold text-orange-800 dark:text-orange-200 mb-3">Warn User</h3>
+                        <p class="text-orange-600 dark:text-orange-300 text-sm mb-4">Send a warning to a user</p>
+                        <button onclick="openWarnModal()" class="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Warn User
+                        </button>
+                    </div>
+                    
+                    <div class="bg-gray-100 dark:bg-gray-900 p-6 rounded-xl">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">Mute User</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">Temporarily mute a user</p>
+                        <button onclick="openMuteModal()" class="w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors">
+                            <i class="fas fa-microphone-slash mr-2"></i>Mute User
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create New Template -->
+            <div class="glass-effect p-6 rounded-xl mb-8">
+                <h2 class="text-2xl font-semibold mb-6">Create Moderation Template</h2>
+                <form id="configForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Template Name</label>
+                            <input type="text" id="configName" name="configName" required
+                                   class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
+                                   placeholder="e.g., Spam Protection">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Action Type</label>
+                            <select id="punishmentType" name="punishmentType" required
+                                    class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-gray-900">
+                                <option value="">Select Type</option>
+                                <option value="ban">Ban</option>
+                                <option value="warn">Warn</option>
+                                <option value="mute">Mute</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Duration (for mutes)</label>
+                            <input type="text" id="duration" name="duration"
+                                   class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
+                                   placeholder="e.g., 1h, 30m, 1d">
+                            <p class="text-xs text-gray-500 mt-1">Leave empty for permanent bans</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Default Reason</label>
+                            <input type="text" id="reason" name="reason" required
+                                   class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
+                                   placeholder="e.g., Violation of community guidelines">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">DM Message Template</label>
+                        <textarea id="dmMessage" name="dmMessage" rows="3" required
+                                  class="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-gray-900"
+                                  placeholder="Custom message sent to user before punishment"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex items-center justify-between p-4 bg-gray-100 rounded-lg">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Similar Username Detection</label>
+                                <p class="text-xs text-gray-500">Detect users with similar usernames to banned users</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="similarUsernameDetection" name="similarUsernameDetection">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-100 rounded-lg">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Ban Evasion Detection</label>
+                                <p class="text-xs text-gray-500">Detect users attempting to evade bans</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="banEvasionDetection" name="banEvasionDetection">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-semibold transition-colors text-white">
+                            <i class="fas fa-save mr-2"></i>Save Template
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Existing Templates -->
+            <div class="glass-effect p-6 rounded-xl">
+                <h2 class="text-2xl font-semibold mb-6">Moderation Templates</h2>
+                <div id="configsContainer" class="space-y-4">
+                    <% configs.forEach(function(config) { %>
+                        <div class="config-card glass-effect p-6 rounded-xl" data-config-name="<%= config.config_name %>">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-3">
+                                        <h3 class="text-lg font-semibold"><%= config.config_name %></h3>
+                                        <span class="ml-3 px-2 py-1 bg-purple-600 text-white text-xs rounded-full">
+                                            <%= config.punishment_type.charAt(0).toUpperCase() + config.punishment_type.slice(1) %>
+                                        </span>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                                        <div>
+                                            <span class="text-gray-500">Type:</span>
+                                            <span class="font-medium"><%= config.punishment_type %></span>
+                                        </div>
+                                        <% if (config.duration) { %>
+                                            <div>
+                                                <span class="text-gray-500">Duration:</span>
+                                                <span class="font-medium"><%= config.duration %></span>
+                                            </div>
+                                        <% } %>
+                                        <div>
+                                            <span class="text-gray-500">Similar Username:</span>
+                                            <span class="font-medium"><%= config.similar_username_detection ? 'Enabled' : 'Disabled' %></span>
+                                        </div>
+                                        <div>
+                                            <span class="text-gray-500">Ban Evasion:</span>
+                                            <span class="font-medium"><%= config.ban_evasion_detection ? 'Enabled' : 'Disabled' %></span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <span class="text-gray-500">Reason:</span>
+                                        <span class="font-medium"><%= config.reason %></span>
+                                    </div>
+                                    <div class="mt-3">
+                                        <span class="text-gray-500">DM Message:</span>
+                                        <span class="font-medium"><%= config.dm_message %></span>
+                                    </div>
+                                </div>
+                                <div class="mt-4 md:mt-0 md:ml-4 flex space-x-2">
+                                    <button onclick="useTemplate('<%= config.config_name %>')" 
+                                            class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors text-white">
+                                        <i class="fas fa-play mr-2"></i>Use
+                                    </button>
+                                    <button onclick="deleteConfig('<%= config.config_name %>')" 
+                                            class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition-colors text-white">
+                                        <i class="fas fa-trash mr-2"></i>Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+
+                <% if (configs.length === 0) { %>
+                    <div class="text-center py-12">
+                        <i class="fas fa-cogs text-6xl text-gray-400 mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">No Templates</h3>
+                        <p class="text-gray-500">Create your first moderation template above.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-500">
+                © 2025 - oreonproject
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+        const html = document.documentElement;
+        
+        // Check for saved theme preference or default to light
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(savedTheme);
+        
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                html.classList.add('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                html.classList.remove('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Form submission
+        document.getElementById('configForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                configName: formData.get('configName'),
+                punishmentType: formData.get('punishmentType'),
+                duration: formData.get('duration'),
+                reason: formData.get('reason'),
+                dmMessage: formData.get('dmMessage'),
+                similarUsernameDetection: formData.get('similarUsernameDetection') === 'on',
+                banEvasionDetection: formData.get('banEvasionDetection') === 'on'
+            };
+
+            try {
+                const response = await fetch('/api/punishment-config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Configuration saved successfully!');
+                    location.reload();
+                } else {
+                    alert('Failed to save configuration');
+                }
+            } catch (error) {
+                console.error('Error saving config:', error);
+                alert('Error saving configuration');
+            }
+        });
+
+        // Delete configuration
+        async function deleteConfig(configName) {
+            if (!confirm(`Are you sure you want to delete the template "${configName}"?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/punishment-config/${encodeURIComponent(configName)}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('Template deleted successfully!');
+                    location.reload();
+                } else {
+                    alert('Failed to delete template');
+                }
+            } catch (error) {
+                console.error('Error deleting config:', error);
+                alert('Error deleting template');
+            }
+        }
+
+        // Use template
+        function useTemplate(configName) {
+            // This would open a modal to select a user and apply the template
+            alert(`Using template: ${configName}\n\nThis would open a user selection modal to apply the moderation action.`);
+        }
+
+        // Quick action modals
+        function openBanModal() {
+            const userId = prompt('Enter user ID to ban:');
+            if (userId) {
+                const reason = prompt('Enter ban reason:') || 'No reason provided';
+                if (confirm(`Ban user ${userId} for reason: "${reason}"?`)) {
+                    // This would call the ban API
+                    alert(`Ban action initiated for user ${userId}`);
+                }
+            }
+        }
+
+        function openWarnModal() {
+            const userId = prompt('Enter user ID to warn:');
+            if (userId) {
+                const reason = prompt('Enter warning reason:') || 'No reason provided';
+                if (confirm(`Warn user ${userId} for reason: "${reason}"?`)) {
+                    // This would call the warn API
+                    alert(`Warning sent to user ${userId}`);
+                }
+            }
+        }
+
+        function openMuteModal() {
+            const userId = prompt('Enter user ID to mute:');
+            if (userId) {
+                const duration = prompt('Enter mute duration (e.g., 1h, 30m):') || '1h';
+                const reason = prompt('Enter mute reason:') || 'No reason provided';
+                if (confirm(`Mute user ${userId} for ${duration} for reason: "${reason}"?`)) {
+                    // This would call the mute API
+                    alert(`Mute action initiated for user ${userId}`);
+                }
+            }
+        }
+
+        // Show/hide duration field based on punishment type
+        document.getElementById('punishmentType').addEventListener('change', function() {
+            const durationField = document.getElementById('duration');
+            if (this.value === 'mute') {
+                durationField.required = true;
+                durationField.parentElement.style.display = 'block';
+            } else {
+                durationField.required = false;
+                durationField.parentElement.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html> 
